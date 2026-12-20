@@ -122,5 +122,27 @@ done
 assert_eq "HTTP GET / returns 200" "${status}" "200"
 assert_contains "HTTP response serves HTML" "${body,,}" "<html"
 
+# 4. HEALTHCHECK metadata is present
+hc="$(docker inspect --format '{{if .Config.Healthcheck}}{{.Config.Healthcheck.Test}}{{else}}none{{end}}' "${IMAGE}")"
+if [[ "${hc}" != "none" ]]; then
+  pass "HEALTHCHECK is configured"
+else
+  fail "HEALTHCHECK is configured" "expected Healthcheck to be set"
+fi
+
+# 5. WASM asset served with application/wasm content-type and gzip encoding
+wasm_path="$(docker exec "${CID}" sh -c 'cd /usr/share/nginx/html && find . -type f -name "*.wasm" | head -n1' | sed 's|^\./||')"
+if [[ -n "${wasm_path}" ]]; then
+  wasm_hdrs="$(curl -fsSI -H 'Accept-Encoding: gzip' --max-time 2 "http://127.0.0.1:${host_port}/${wasm_path}" | tr -d '\r')"
+  wasm_status="$(printf '%s\n' "${wasm_hdrs}" | awk 'NR==1 {print $2}')"
+  wasm_ctype="$(printf '%s\n' "${wasm_hdrs}" | awk 'tolower($1)=="content-type:" {print tolower($2)}' | tr -d ';')"
+  wasm_enc="$(printf '%s\n' "${wasm_hdrs}" | awk 'tolower($1)=="content-encoding:" {print tolower($2)}')"
+  assert_eq "WASM asset /${wasm_path} returns 200" "${wasm_status}" "200"
+  assert_eq "WASM asset has content-type application/wasm" "${wasm_ctype}" "application/wasm"
+  assert_eq "WASM asset served with gzip encoding" "${wasm_enc}" "gzip"
+else
+  fail "locate .wasm asset in /usr/share/nginx/html" "no .wasm files found"
+fi
+
 printf '\nContainer tests: %d passed, %d failed\n' "${PASSED}" "${FAILED}"
 [[ "${FAILED}" -eq 0 ]]

@@ -15,9 +15,11 @@ WORKDIR /clone
 RUN set -eux && \
     SOURCE_COMMIT_ID="${COMMIT_TAG#*+}" && \
     SOURCE_TAG_BRANCH="${COMMIT_TAG%%+*}" && \
-    git clone --config advice.detachedHead=false --depth 1 --branch "${SOURCE_TAG_BRANCH}" "${SOURCE_REPO}" /clone && \
     if [ "${SOURCE_COMMIT_ID}" != "${COMMIT_TAG}" ] && [ -n "${SOURCE_COMMIT_ID}" ]; then \
+        git clone --config advice.detachedHead=false --branch "${SOURCE_TAG_BRANCH}" "${SOURCE_REPO}" /clone && \
         git reset --hard "${SOURCE_COMMIT_ID}"; \
+    else \
+        git clone --config advice.detachedHead=false --depth 1 --branch "${SOURCE_TAG_BRANCH}" "${SOURCE_REPO}" /clone; \
     fi && \
     git log -n 1
 
@@ -27,8 +29,7 @@ FROM docker.io/library/node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79
 WORKDIR /app
 
 # bun is only used in this builder stage to compile static assets
-# hadolint ignore=DL3016
-RUN npm install -g bun
+RUN npm install -g bun@1.5.0
 
 COPY --from=clone /clone/package*.json ./
 RUN npm ci
@@ -70,5 +71,8 @@ LABEL org.opencontainers.image.title="Docker ExifTool Web" \
       org.opencontainers.image.version="${COMMIT_REF}" \
       org.opencontainers.image.revision="${COMMIT_HASH}" \
       org.opencontainers.image.created="${BUILD_DATE}"
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
+  CMD ["wget", "-q", "--spider", "http://127.0.0.1:8080/"]
 
 CMD ["nginx", "-g", "daemon off;"]

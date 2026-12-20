@@ -50,7 +50,7 @@ services:
 ```
 
 ```bash
-docker compose up -d
+docker compose -f examples/docker-compose.yml up -d
 ```
 
 ## Configuration
