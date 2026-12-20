@@ -38,6 +38,8 @@ Open <http://localhost:8080> in your browser.
 
 ### Docker Compose
 
+See [`examples/docker-compose.yml`](examples/docker-compose.yml):
+
 ```yaml
 services:
   exiftool-web:

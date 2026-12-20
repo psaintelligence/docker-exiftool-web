@@ -1,0 +1,6 @@
+services:
+  exiftool-web:
+    image: ghcr.io/psaintelligence/exiftool-web:latest  # or psaintelligence/exiftool-web:latest
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
