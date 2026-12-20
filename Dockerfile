@@ -61,7 +61,7 @@ ARG BUILD_DATE="unknown"
 
 LABEL org.opencontainers.image.title="Docker ExifTool Web" \
       org.opencontainers.image.description="WebAssembly ExifTool browser-based file metadata extractor served via unprivileged nginx" \
-      org.opencontainers.image.authors="Nicholas de Jong <ndejong@psaintelligence.ai>" \
+      org.opencontainers.image.authors="Nicholas de Jong <ndejong@psaintelligence.com>" \
       org.opencontainers.image.vendor="PSA Intelligence" \
       org.opencontainers.image.source="https://github.com/psaintelligence/docker-exiftool-web" \
       org.opencontainers.image.url="https://github.com/psaintelligence/docker-exiftool-web" \
