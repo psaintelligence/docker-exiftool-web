@@ -42,8 +42,8 @@ RUN npm run build
 FROM docker.io/nginx/nginx-unprivileged:1.31-alpine@sha256:49e1d0154e09907c0042c8ac6c48b760c3f1a36d0859bbe29be7738134d794b8 AS production
 
 # nginx-unprivileged ships its web root owned by root, so filesystem
-# mutations (rm, COPY) must happen as root before dropping to uid 101.
-USER root
+# mutations (rm, COPY) must happen as root (uid 0) before dropping to uid 101.
+USER 0
 
 WORKDIR /usr/share/nginx/html
 RUN apk upgrade --no-cache && \
